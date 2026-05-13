@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablica</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, var(--bg));
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--accent);
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .result-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #7dd3fc;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .label {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .btn-start {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-start:hover {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <header>
+        <h1>Tablica</h1>
+        <button class="btn-start" onclick="runScript()">Uruchom obliczenia</button>
+    </header>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Podstawowe Operacje (tab1)</h3>
+            <span class="label">Zawartość 5. komórki:</span>
+            <div id="res1" class="result-box">-</div>
+        </div>
+
+        <div class="card">
+            <h3>Statystyki Tablicy</h3>
+            <span class="label">Średnia / Mediana / Min-Max:</span>
+            <div id="res-stats" class="result-box">-</div>
+        </div>
+
+        <div class="card">
+            <h3>Tablica Losowa (100 el.)</h3>
+            <span class="label">Największa liczba i jej ilość:</span>
+            <div id="res-100" class="result-box">-</div>
+        </div>
+
+        <div class="card">
+            <h3>Ciągi Matematyczne</h3>
+            <span class="label">Fibonacci & Potęgi 2:</span>
+            <div id="res-math" class="result-box">-</div>
+        </div>
+    </div>
+</div>
+
+<script>
+function runScript() {
+
+    let tab1 = [7, 3, 1, 6, 9, 5, 4, 10, 2, 2];
+    let val5 = tab1[4];
+    tab1[6] = 12;
+    document.getElementById('res1').innerText = "V element: " + val5 + "\nTablica po zmianie: [" + tab1.join(", ") + "]";
+
+    let n = parseInt(prompt("Podaj rozmiar tablicy (np. 5):", "5"));
+    if(isNaN(n)) return;
+    let dane = [];
+    for(let i=0; i<n; i++) dane.push(Number(prompt("Liczba " + (i+1) + "/" + n)));
+
+    let suma = dane.reduce((a, b) => a + b, 0);
+    let posortowana = [...dane].sort((a,b) => a-b);
+    let med = n % 2 === 0 ? (posortowana[n/2-1] + posortowana[n/2])/2 : posortowana[Math.floor(n/2)];
+    
+    document.getElementById('res-stats').innerText = 
+        "Średnia: " + (suma/n).toFixed(2) + 
+        "\nMediana: " + med + 
+        "\nMin: " + posortowana[0] + " | Max: " + posortowana[n-1];
+
+    let A = Array.from({length: 100}, () => Math.floor(Math.random() * 100));
+    let maxA = Math.max(...A);
+    let ileMax = A.filter(x => x === maxA).length;
+    document.getElementById('res-100').innerText = "Max: " + maxA + " (występuje " + ileMax + "x)";
+
+    let fib = [0, 1];
+    for(let i=2; i<20; i++) fib[i] = fib[i-1] + fib[i-2];
+    let pot2 = Array.from({length: 10}, (_, i) => Math.pow(2, i));
+
+    document.getElementById('res-math').innerText = 
+        "Fib (część): " + fib.join(", ") + "..." +
+        "\nPotęgi 2: " + pot2.join(", ");
+}
+</script>
+
+</body>
+</html>
